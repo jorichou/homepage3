@@ -1,0 +1,45 @@
+name: 変更依頼・不具合報告
+description: 新機能、不具合、記事の更新、保守などの作業を登録します。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        タイトルは下の種別に合わせて `type: 日本語の要約` の形式で入力してください。
+        例：`fix: スマホでメニューが開かない問題を修正`
+  - type: dropdown
+    id: change-type
+    attributes:
+      label: 種別
+      options:
+        - feat（新機能の追加）
+        - fix（不具合・表示崩れの修正）
+        - docs（記事・作品・お知らせ・文書の更新）
+        - style（デザイン・レイアウトの調整）
+        - refactor（挙動や見た目を変えない実装の整理）
+        - format（コード整形のみ）
+        - chore（依存関係・設定などの保守）
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 背景・現状
+      description: 対象のページや機能と、変更が必要な理由を教えてください。
+      placeholder: スマホでトップページを開き、右上のメニューをタップしても何も表示されない。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+      description: どのような状態になれば完了と判断できるかを書いてください。
+      placeholder: |
+        - [ ] メニューをタップするとリンク一覧が開く
+        - [ ] もう一度タップすると閉じる
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 補足情報
+      description: 不具合の再現手順、端末・ブラウザ、スクリーンショット、関連リンクなどがあれば追加してください。
