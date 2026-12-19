@@ -14,8 +14,13 @@ const tabTitle = pageTitle === "Home" ? "Ryosuke" : `${pageTitle} | "Ryosuke"`;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/logo_circle.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link
+			rel="icon"
+			type="image/svg+xml"
+			href="/logo_circle.svg"
+			sizes="any"
+		/>
 		<meta name="generator" content={Astro.generator} />
 		<title>{tabTitle}</title>
 	</head>
