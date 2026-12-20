@@ -1,14 +1,31 @@
 ---
 import "../styles/global.css";
 import Header from "../components/Header.astro";
+import { defaultImage, rssPath, siteName } from "../site";
+
+interface ShareImage {
+    url: string;
+    alt?: string;
+    width?: number;
+    height?: number;
+}
+interface Props {
+    pageTitle?: string;
+    description?: string;
+    ogType?: "website" | "article";
+    ogImage?: ShareImage;
+    twitterImage?: ShareImage;
+}
 const {
     pageTitle,
     description = "Ryosukeのポートフォリオとブログです。",
     ogType = "website",
-    ogImage,
+    ogImage = defaultImage,
     twitterImage,
 } = Astro.props;
-const tabTitle = pageTitle === "Home" ? "Ryosuke" : `${pageTitle} | "Ryosuke"`;
+const tabTitle = pageTitle ? `${pageTitle} | ${siteName}` : siteName;
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const card = twitterImage ?? ogImage;
 ---
 
 <!doctype html>
@@ -38,6 +55,40 @@ const tabTitle = pageTitle === "Home" ? "Ryosuke" : `${pageTitle} | "Ryosuke"`;
         />
         <meta name="generator" content={Astro.generator} />
         <title>{tabTitle}</title>
+        <meta name="description" content={description} />
+        <meta name="author" content={siteName} />
+        <link rel="canonical" href={pageUrl.href} />
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title={siteName}
+            href={new URL(rssPath, Astro.site).href}
+        />
+        <meta property="og:type" content={ogType} />
+        <meta property="og:locale" content="ja_JP" />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:title" content={tabTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={pageUrl.href} />
+        <meta
+            property="og:image"
+            content={new URL(ogImage.url, pageUrl).href}
+        />
+        {ogImage.alt && <meta property="og:image:alt" content={ogImage.alt} />}
+        {ogImage.width && (
+            <meta property="og:image:width" content={String(ogImage.width)} />
+        )}
+        {ogImage.height && (
+            <meta property="og:image:height" content={String(ogImage.height)} />
+        )}
+        <meta
+            name="twitter:card"
+            content={twitterImage ? "summary" : "summary_large_image"}
+        />
+        <meta name="twitter:title" content={tabTitle} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={new URL(card.url, pageUrl).href} />
+        {card.alt && <meta name="twitter:image:alt" content={card.alt} />}
     </head>
     <body>
         <Header />
