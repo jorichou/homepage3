@@ -1,0 +1,80 @@
+---
+---
+
+<button
+    id="theme-toggle"
+    type="button"
+    role="switch"
+    aria-label="ダークモード"
+    aria-checked="false"
+    class="relative isolate inline-flex h-8 w-18 shrink-0 items-center justify-between rounded-full bg-sub-gray px-1 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-border"
+>
+    <span
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1 left-1 size-6 rounded-full bg-background transition-transform dark:translate-x-10 motion-reduce:transition-none"
+    ></span>
+    <span aria-hidden="true" class="relative flex items-center　size-6 justify-between">
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            class="mx-1"
+        >
+            <!-- Icon from IconOven by Appic Marketing - MIT -->
+            <g
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+            >
+                <circle cx="12" cy="12" r="4.25" />
+                <path d="M19 12h2.25m-4.3 4.95l1.59 1.59M12 19v2.25m-4.95-4.3l-1.59 1.59M5 12H2.75m4.3-4.95L5.46 5.46M12 5V2.75m4.95 4.3l1.59-1.59" />
+            </g>
+        </svg>
+    </span>
+    <span aria-hidden="true" class="relative flex items-center　size-6 justify-between">
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            class="mx-1"
+        >
+            <!-- Icon from Myna UI Icons by Praveen Juge - https://github.com/praveenjuge/mynaui-icons/blob/main/LICENSE -->
+            <path
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M21 12.808c-.5 5.347-5.849 9.14-11.107 7.983C-.078 18.6 1.15 3.909 11.11 3C6.395 9.296 14.619 17.462 21 12.808"
+            />
+        </svg>
+        
+    </span>
+</button>
+
+<script>
+    const button = document.querySelector<HTMLButtonElement>("#theme-toggle");
+    const root = document.documentElement;
+
+    if (button) {
+        button.setAttribute(
+            "aria-checked",
+            String(root.classList.contains("dark")),
+        );
+
+        button.addEventListener("click", () => {
+            const isDark = root.classList.toggle("dark");
+            button.setAttribute("aria-checked", String(isDark));
+
+            try {
+                localStorage.setItem("theme", isDark ? "dark" : "light");
+            } catch {
+                // 保存できなくても、現在のページでは切り替えられる。
+            }
+        });
+    }
+</script>
