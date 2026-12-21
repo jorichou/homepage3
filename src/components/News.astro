@@ -1,0 +1,255 @@
+---
+import { news } from "../news.ts";
+const items = [...news]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 10);
+---
+
+{items.length > 0 && (
+    <div data-news class="font-(family-name:--font-family-en)">
+        <div class="flex items-center justify-between">
+            <h2 class="text-3xl font-semibold">News</h2>
+            {items.length > 1 && (
+                <div class="flex">
+                    <button type="button" aria-label="前のニュース" data-prev>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="m5 15 7-7 7 7" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="自動送りを停止"
+                        data-play
+                        class="motion-reduce:hidden"
+                    >
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path
+                                class="pause"
+                                d="M4 3h5v18H4zM15 3h5v18h-5z"
+                            />
+                            <path class="play" d="M6 3v18l14-9z" />
+                        </svg>
+                    </button>
+                    <button type="button" aria-label="次のニュース" data-next>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="m5 9 7 7 7-7" />
+                        </svg>
+                    </button>
+                </div>
+            )}
+        </div>
+        <div class="my-3 overflow-clip">
+            <ul>
+                {items.map(({ date, tag, title }) => (
+                    <li>
+                        <div class="mb-3 flex items-center gap-3 text-xs text-muted">
+                            <time datetime={date}>
+                                {date.replaceAll("-", "/")}
+                            </time>
+                            <span class="rounded-full border px-3 py-0.5">
+                                {tag}
+                            </span>
+                        </div>
+                        <div class="text-sm leading-relaxed　text-foreground flex gap-1.5">
+                            {typeof title === "string"
+                                ? title
+                                : title.map((part) =>
+                                      typeof part === "string" ? (
+                                          part
+                                      ) : (
+                                          <a
+                                              href={part.href}
+                                              class="no-underline flex items-center gap-0.5"
+                                          >
+                                              <span>{part.text}</span>
+
+                                              <svg
+                                                  class="inline-block align-middle"
+                                                  aria-hidden="true"
+                                                  xmlns="http://www.w3.org/2000/svg"
+                                                  width="32"
+                                                  height="32"
+                                                  viewBox="0 0 24 24"
+                                              >
+                                                  <!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ -->
+                                                  <path
+                                                      fill="none"
+                                                      stroke="currentColor"
+                                                      stroke-linecap="round"
+                                                      stroke-linejoin="round"
+                                                      stroke-width="1.5"
+                                                      d="M6 18L18 6M18 15V6H9"
+                                                  />
+                                              </svg>
+                                          </a>
+                                      ),
+                                  )}
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
+        <div class="flex items-center justify-end gap-3 text-sm tabular-nums">
+            <span>
+                <span data-position>1</span> / {items.length}
+            </span>
+            {items.length > 1 && (
+                <div
+                    aria-hidden="true"
+                    class="h-0.75 w-18 bg-border motion-reduce:hidden"
+                >
+                    <div
+                        data-progress
+                        class="h-full origin-left bg-primary"
+                    ></div>
+                </div>
+            )}
+        </div>
+    </div>
+)}
+
+<script>
+    document.querySelectorAll<HTMLElement>("[data-news]").forEach((panel) => {
+        const play = panel.querySelector<HTMLButtonElement>("[data-play]");
+        if (!play) return;
+        const rows = [...panel.querySelectorAll("li")];
+
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        const list = panel.querySelector("ul")!;
+        let current = 0;
+        let paused = false;
+        const timer = panel
+            .querySelector("[data-progress]")!
+            .animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+                duration: 5000,
+                fill: "both",
+            });
+        timer.onfinish = () => move(1);
+
+        function schedule() {
+            if (
+                paused ||
+                motion.matches ||
+                document.hidden ||
+                !panel.offsetWidth ||
+                panel.matches(":hover") ||
+                panel.querySelector(":focus-visible")
+            ) {
+                timer.pause();
+            } else {
+                timer.play();
+            }
+        }
+
+        function move(step: number) {
+            current = (current + step + rows.length) % rows.length;
+            rows.forEach((row, i) => {
+                const offset = (i - current + rows.length) % rows.length;
+                row.hidden = offset > 1 && offset !== rows.length - 1;
+                if (offset > 1 && !row.hidden) list.prepend(row);
+                if (offset === 1) list.append(row);
+                row.toggleAttribute("data-current", offset === 0);
+            });
+            panel.querySelector("[data-position]")!.textContent = String(
+                current + 1,
+            );
+            timer.currentTime = 0;
+            if (step && !motion.matches) {
+                list.animate(
+                    [
+                        {
+                            transform: `translateY(${step * 25}%)`,
+                            opacity: 0.4,
+                        },
+                        { transform: "translateY(0)", opacity: 1 },
+                    ],
+                    { duration: 420, easing: "ease-out" },
+                );
+            }
+            schedule();
+        }
+
+        panel
+            .querySelector("[data-prev]")!
+            .addEventListener("click", () => move(-1));
+        panel
+            .querySelector("[data-next]")!
+            .addEventListener("click", () => move(1));
+        play.addEventListener("click", () => {
+            paused = !paused;
+            play.toggleAttribute("data-paused", paused);
+            play.setAttribute(
+                "aria-label",
+                paused ? "自動送りを再開" : "自動送りを停止",
+            );
+            schedule();
+        });
+        for (const event of [
+            "mouseenter",
+            "mouseleave",
+            "focusin",
+            "focusout",
+        ]) {
+            panel.addEventListener(event, schedule);
+        }
+        motion.addEventListener("change", schedule);
+        document.addEventListener("visibilitychange", schedule);
+        new ResizeObserver(schedule).observe(panel);
+        move(0);
+    });
+</script>
+
+<style>
+    button {
+        width: 2.75rem;
+        height: 2.75rem;
+        cursor: pointer;
+    }
+    button:hover,
+    li[data-current] span {
+        color: var(--primary);
+    }
+    svg {
+        width: 1rem;
+        height: 1rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+    }
+    button svg {
+        margin: auto;
+    }
+    button:not([data-paused]) .play,
+    [data-paused] .pause {
+        display: none;
+    }
+    ul {
+        display: flex;
+        flex-direction: column;
+    }
+    li {
+        min-height: 5.75rem;
+        padding: 0.75rem 0.25rem;
+        overflow-wrap: anywhere;
+    }
+    li:not([data-current]):not(:only-child, :hover, :focus-within) {
+        opacity: 0.4;
+    }
+    a > span {
+        background: linear-gradient(currentColor, currentColor) left bottom / 0
+            1.5px no-repeat;
+        box-decoration-break: clone;
+    }
+    a:is(:hover, :focus-visible) > span {
+        background-size: 100% 1.5px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        a > span {
+            transition: background-size 300ms;
+        }
+        li {
+            transition: opacity 250ms;
+        }
+    }
+</style>

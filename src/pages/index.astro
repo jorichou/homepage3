@@ -1,10 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
+import News from "../components/News.astro";
 ---
 
 <BaseLayout>
     <main>
-        <Hero />
+        <Hero>
+            <News slot="news" />
+        </Hero>
     </main>
 </BaseLayout>

@@ -12,7 +12,7 @@ import BusinessCard from "./BusinessCard.astro";
     {Astro.slots.has("news") && (
         <aside
             aria-label="ニュース"
-            class="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-[42rem] lg:pl-[5vw]"
+            class="hidden min-w-0 lg:block lg:pl-[5vw]"
         >
             <slot name="news" />
         </aside>
