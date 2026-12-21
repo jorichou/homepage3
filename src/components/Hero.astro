@@ -1,10 +1,11 @@
 ---
 import BusinessCard from "./BusinessCard.astro";
+import News from "./News.astro";
 ---
 
 <section
     aria-labelledby="profile-title"
-    class="w-wrap grid grid-cols-1 items-center gap-y-10 pt-10 pb-16 max-lg:px-5 lg:grid-cols-[4fr_3fr] lg:pt-[6vw] lg:pb-[10vw]"
+    class="grid grid-cols-1 items-center gap-y-10 pt-10 max-lg:px-5 lg:grid-cols-[4fr_3fr] lg:pt-[6vw]"
 >
     <div class="@container w-full max-w-[42rem] max-lg:mx-auto">
         <BusinessCard />
@@ -14,7 +15,7 @@ import BusinessCard from "./BusinessCard.astro";
             aria-label="ニュース"
             class="hidden min-w-0 lg:block lg:pl-[5vw]"
         >
-            <slot name="news" />
+            <News />
         </aside>
     )}
 </section>

@@ -5,9 +5,15 @@ import News from "../components/News.astro";
 ---
 
 <BaseLayout>
-    <main>
+    <main class="w-wrap">
         <Hero>
             <News slot="news" />
         </Hero>
+        <section class="pt-16 lg:pt-[10vw]">
+            <h2 class="chapter-title">Works</h2>
+        </section>
+        <section class="pb-10 pt-16 lg:pb-[6vw] lg:pt-[10vw]">
+            <h2 class="chapter-title">Blog</h2>
+        </section>
     </main>
 </BaseLayout>

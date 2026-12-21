@@ -111,8 +111,7 @@ html.dark {
     h5,
     h6,
     p,
-    a,
-    .chapter-title {
+    a {
         transition: color 0.3s ease;
     }
 
@@ -135,6 +134,13 @@ html.dark {
     .w-wrap {
         padding: 0 5rem;
         width: 100%;
+    }
+
+    .chapter-title { 
+        color: var(--color-ink);
+        font-size: 2.5rem;
+        font-weight: var(--font-weight-semibold);
+        font-family: var(--font-family-en);
     }
 
     @media screen and (max-width: 636px) {
