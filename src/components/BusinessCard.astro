@@ -1,6 +1,8 @@
-<article
+<a
+    href="/about/"
     lang="en"
-    class="relative grid grid-cols-1 items-center rounded-2xl bg-white px-6 py-8 md:aspect-[1.7] md:grid-cols-[26cqw_1fr] md:gap-x-[4.5cqw] md:p-[6cqw] font-(family-name:--font-family-en) text-foreground shadow-[0_4px_8px_rgb(0_0_0/0.18)] transition-colors dark:bg-foreground/10"
+    aria-label="About me — Ryosuke"
+    class="group relative grid no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary grid-cols-1 items-center rounded-2xl bg-white px-6 py-8 md:aspect-[1.7] md:grid-cols-[26cqw_1fr] md:gap-x-[4.5cqw] md:p-[6cqw] font-(family-name:--font-family-en) text-foreground shadow-[0_4px_8px_rgb(0_0_0/0.18)] transition-colors dark:bg-foreground/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_3px_6px_rgb(0_0_0/0.28),0_16px_32px_-8px_rgb(0_0_0/0.55)]"
 >
     <img
         src="/logo_circle.svg"
@@ -16,15 +18,12 @@
         >
             Ryosuke
         </h2>
-        <p class="mt-4 text-sm leading-6 md:mt-[3cqw] md:text-[clamp(0.875rem,2.4cqw,1rem)] md:leading-snug">
+        <p class="mt-4 text-base leading-6 md:mt-[3cqw] md:text-[clamp(0.875rem,2.4cqw,1rem)] md:leading-snug">
             I’m a university student researching informatics. I study data
             analysis and machine learning.
         </p>
     </div>
-    <a
-        href="/about/"
-        class="group mt-8 inline-flex items-center gap-2 justify-self-end text-base font-medium md:absolute md:right-[6cqw] md:bottom-[6cqw] md:mt-0 md:text-sm text-foreground no-underline @lg:text-base"
-    >
+    <span class="mt-8 inline-flex items-center gap-2 justify-self-end text-base font-medium md:absolute md:right-[6cqw] md:bottom-[6cqw] md:mt-0 md:text-sm @lg:text-base">
         <span class="relative after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-current after:transition-[width] after:duration-300 after:ease-out group-hover:after:w-full group-focus-visible:after:w-full motion-reduce:after:transition-none">
             About me
         </span>
@@ -39,5 +38,5 @@
         >
             <path d="M3 12h17m-7-7 7 7-7 7" />
         </svg>
-    </a>
-</article>
+    </span>
+</a>
