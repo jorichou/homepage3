@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import { defaultImage, rssPath, siteName } from "../site";
+import Footer from "../components/Footer.astro";
 
 interface ShareImage {
     url: string;
@@ -95,6 +96,7 @@ const card = twitterImage ?? ogImage;
         <div id="page-content" class="pt-(--header-height)">
             <slot />
         </div>
+        <Footer />
     </body>
 </html>
 
