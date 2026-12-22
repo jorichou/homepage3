@@ -1,4 +1,5 @@
 ---
+import ExternalArrow from "./ExternalArrow.astro";
 import { news } from "../news.ts";
 const items = [...news]
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -63,24 +64,7 @@ const items = [...news]
                                           >
                                               <span>{part.text}</span>
 
-                                              <svg
-                                                  class="inline-block align-middle"
-                                                  aria-hidden="true"
-                                                  xmlns="http://www.w3.org/2000/svg"
-                                                  width="32"
-                                                  height="32"
-                                                  viewBox="0 0 24 24"
-                                              >
-                                                  <!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ -->
-                                                  <path
-                                                      fill="none"
-                                                      stroke="currentColor"
-                                                      stroke-linecap="round"
-                                                      stroke-linejoin="round"
-                                                      stroke-width="1.5"
-                                                      d="M6 18L18 6M18 15V6H9"
-                                                  />
-                                              </svg>
+                                              <ExternalArrow />
                                           </a>
                                       ),
                                   )}

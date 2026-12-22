@@ -2,6 +2,11 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+const workLink = z.object({
+    url: z.union([z.string(), z.array(z.string())]),
+    label: z.union([z.string(), z.array(z.string())]),
+});
+
 const entries = defineCollection({
     loader: glob({
         base: "./src/content",
@@ -13,6 +18,9 @@ const entries = defineCollection({
         pubDate: z.coerce.date(),
         workDate: z.coerce.date().optional(),
         type: z.string().optional(),
+        role: z.string().optional(),
+        link: workLink.optional(),
+        source: workLink.optional(),
         draft: z.boolean().default(false),
         image: z
             .object({

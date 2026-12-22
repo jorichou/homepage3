@@ -1,0 +1,99 @@
+---
+import type { CollectionEntry } from "astro:content";
+import WorkLink from "../components/WorkLink.astro";
+import WorkSourceLink from "../components/WorkSourceLink.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+interface Props {
+    work: CollectionEntry<"entries">;
+}
+
+const { work } = Astro.props;
+const { title, image, workDate, pubDate, type, role, link, source } = work.data;
+const date = (workDate ?? pubDate).toISOString().slice(0, 10);
+function normalizeLinks(group: typeof link) {
+    if (!group) return [];
+    const labels = [group.label].flat();
+    return [group.url].flat().map((href, i) => ({
+        href,
+        label: labels[i] || href,
+    }));
+}
+
+const links = normalizeLinks(link);
+const sources = normalizeLinks(source);
+---
+
+<Breadcrumbs title={title} />
+<article class="grid items-start gap-12 pt-3 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-[7vw] lg:pt-8">
+    <header class="pb-3 min-w-0 wrap-anywhere lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:max-h-[calc(100dvh-var(--header-height)-2rem)] lg:overflow-y-auto">
+        <img
+            src={image?.url ?? "/logo_circle.svg"}
+            alt={image?.alt ?? ""}
+            class="aspect-video w-full rounded-xl bg-paper object-cover"
+        />
+        <h1 class="mt-6 mb-0 text-3xl leading-tight font-bold text-balance text-foreground xl:text-4xl">
+            {title}
+        </h1>
+        <dl class="mt-7 grid grid-cols-[max-content_1fr] items-baseline gap-x-10 gap-y-4 text-sm [&_dt]:font-medium [&_dl]:font-normal">
+            <dt>Date</dt>
+            <dd>
+                <time datetime={date}>{date.replaceAll("-", "/")}</time>
+            </dd>
+            {type && (
+                <>
+                    <dt>Type</dt>
+                    <dd>{type}</dd>
+                </>
+            )}
+            {role && (
+                <>
+                    <dt>Role</dt>
+                    <dd>{role}</dd>
+                </>
+            )}
+        </dl>
+        {(links.length > 0 || sources.length > 0) && (
+            <div class="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
+                {links.map(({ href, label }) => (
+                    <WorkLink href={href}>{label}</WorkLink>
+                ))}
+                {sources.map(({ href, label }) => (
+                    <WorkSourceLink href={href}>{label}</WorkSourceLink>
+                ))}
+            </div>
+        )}
+    </header>
+    <div
+        class="work-body min-w-0 leading-loose wrap-anywhere">
+        <slot />
+    </div>
+</article>
+
+<style>
+    .work-body :global(h2),
+    .work-body :global(h3) {
+        margin-block: 2.25rem 1rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+    .work-body :global(h3) {
+        font-size: 1.2rem;
+    }
+    .work-body :global(p),
+    .work-body :global(aside) {
+        margin-block: 1rem;
+    }
+    .work-body :global(ul),
+    .work-body :global(ol) {
+        padding-left: 1.5rem;
+        list-style: revert;
+    }
+    .work-body :global(pre) {
+        overflow-x: auto;
+    }
+    .work-body > :global(:first-child) {
+        margin-top: 0;
+    }
+</style>

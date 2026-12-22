@@ -1,23 +1,39 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import WorkLayout from "../layouts/WorkLayout.astro";
+import ExternalLink from "../components/ExternalLink.astro";
 
 export async function getStaticPaths() {
     const entries = await getCollection("entries", ({ data }) => !data.draft);
-    return entries.map(entry => ({ params: { entry: entry.id }, props: { entry } }));
+    return entries.map((entry) => ({
+        params: { entry: entry.id },
+        props: { entry },
+    }));
 }
 
-interface Props { entry: CollectionEntry<"entries"> }
+interface Props {
+    entry: CollectionEntry<"entries">;
+}
 const { entry } = Astro.props;
 const { title, description, image } = entry.data;
 const { Content } = await render(entry);
 ---
 
-<BaseLayout pageTitle={title} description={description} ogType="article" ogImage={image}>
-    <main class="w-wrap">
+<BaseLayout
+    pageTitle={title}
+    description={description}
+    ogType="article"
+    ogImage={image}
+>
+    {entry.id.startsWith("works/") ? (
+        <WorkLayout work={entry}>
+            <Content components={{ a: ExternalLink }} />
+        </WorkLayout>
+    ) : (
         <article>
             <h1>{title}</h1>
             <Content />
         </article>
-    </main>
+    )}
 </BaseLayout>

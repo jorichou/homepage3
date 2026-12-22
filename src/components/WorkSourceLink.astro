@@ -1,0 +1,21 @@
+---
+import ExternalArrow from "./ExternalArrow.astro";
+
+interface Props {
+    href: string;
+}
+const { href } = Astro.props;
+---
+
+<a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="group inline-flex max-w-full items-center justify-center gap-1 rounded-md py-1 align-middle text-sm font-medium text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none"
+>
+    <span class="relative min-w-0 wrap-anywhere after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-current group-hover:after:w-full group-focus-visible:after:w-full motion-safe:after:transition-[width] motion-safe:after:duration-300 motion-safe:after:ease-out">
+        <slot />
+    </span>
+    <ExternalArrow />
+    <span class="sr-only">（新しいタブで開く）</span>
+</a>

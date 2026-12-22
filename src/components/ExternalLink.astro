@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import ExternalArrow from "./ExternalArrow.astro";
+
+interface Props extends HTMLAttributes<"a"> {
+    href: string;
+}
+
+const { href, class: className, ...attrs } = Astro.props;
+const external = /^(https?:)?\/\//i.test(href);
+---
+
+{external ? (
+    <a
+        {...attrs}
+        href={href}
+        class:list={[
+            "ml-1 mr-0.5 inline-flex max-w-full items-center justify-center gap-0.5 align-baseline no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none",
+
+            className,
+        ]}
+    >
+        <span class="label min-w-0 wrap-anywhere">
+            <slot />
+        </span>
+        <ExternalArrow />
+        {attrs.target === "_blank" && (
+            <span class="sr-only">（新しいタブで開く）</span>
+        )}
+    </a>
+) : (
+    <a {...attrs} href={href} class={className}>
+        <slot />
+    </a>
+)}
+
+<style>
+    .label {
+        background: linear-gradient(currentColor, currentColor) left bottom / 0
+            1.5px no-repeat;
+    }
+    a:is(:hover, :focus-visible) .label {
+        background-size: 100% 1.5px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .label {
+            transition: background-size 300ms ease-out;
+        }
+    }
+</style>
