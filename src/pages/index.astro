@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import News from "../components/News.astro";
+import ViewAll from "../components/ViewAll.astro";
 ---
 
 <BaseLayout>
@@ -9,10 +10,16 @@ import News from "../components/News.astro";
         <News slot="news" />
     </Hero>
     <section class="pt-16 lg:pt-[10vw]">
-        <h2 class="chapter-title">Works</h2>
+        <div class="chapter-head">
+            <h2 class="chapter-title">Works</h2>
+            <ViewAll href="works" />
+        </div>
     </section>
     <section class="pt-16 lg:pt-[10vw]">
-        <h2 class="chapter-title">Blog</h2>
+        <div class="chapter-head">
+            <h2 class="chapter-title">Blog</h2>
+            <ViewAll href="blog" />
+        </div>
     </section>
     <section class="pb-10 pt-16 lg:pb-[6vw] lg:pt-[10vw]">
         <h2 class="chapter-title">Links</h2>

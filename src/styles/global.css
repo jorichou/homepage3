@@ -144,6 +144,12 @@ html.dark {
         /*font-family: var(--font-family-en);*/
     }
 
+    .chapter-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
     html.dark .chapter-title {
         color: var(--color-light);
     }
