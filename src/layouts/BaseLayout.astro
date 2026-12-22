@@ -90,12 +90,14 @@ const card = twitterImage ?? ogImage;
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={new URL(card.url, pageUrl).href} />
         {card.alt && <meta name="twitter:image:alt" content={card.alt} />}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.1/cdn/all.css">
     </head>
     <body>
         <Header />
-        <div id="page-content" class="pt-(--header-height)">
+        <main id="page-content" class="w-wrap pt-(--header-height)">
             <slot />
-        </div>
+        </main>
         <Footer />
     </body>
 </html>

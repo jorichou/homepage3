@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+JP:wght@100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap");
+/*@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+JP:wght@100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap");*/
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -75,6 +75,7 @@ html.dark {
         /* max-width: 80ch; */
         /* padding: 1rem; */
         line-height: 1.5;
+        font-family: "Gen Interface JP", sans-serif;
     }
 
     * {
@@ -140,7 +141,11 @@ html.dark {
         color: var(--color-ink);
         font-size: 2.5rem;
         font-weight: var(--font-weight-semibold);
-        font-family: var(--font-family-en);
+        /*font-family: var(--font-family-en);*/
+    }
+
+    html.dark .chapter-title {
+        color: var(--color-light);
     }
 
     @media screen and (max-width: 636px) {

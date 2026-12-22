@@ -5,7 +5,7 @@ const section = Astro.url.pathname.split("/")[1];
 
 <nav
     aria-label="メインナビゲーション"
-    class="flex flex-col font-(family-name:--font-family-en) font-medium md:flex-row md:items-center md:gap-6"
+    class="flex flex-col font-medium md:flex-row md:items-center md:gap-6"
 >
     {links.map((label, index) => {
         const slug = label.toLowerCase();
