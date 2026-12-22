@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import WorkPost from "./WorkPost.astro";
+
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const works = await getCollection("entries", ({ id, data }) =>
+    id.startsWith("works/") && !data.draft
+);
+const latest = works.sort((a, b) =>
+    (b.data.workDate ?? b.data.pubDate).getTime() - (a.data.workDate ?? a.data.pubDate).getTime()
+).slice(0, limit);
+---
+
+<div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+    {latest.map(work => <WorkPost work={work} />)}
+</div>

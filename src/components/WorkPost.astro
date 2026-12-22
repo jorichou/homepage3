@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    work: CollectionEntry<"entries">;
+}
+
+const { work } = Astro.props;
+const { title, type, image, workDate, pubDate } = work.data;
+const date = (workDate ?? pubDate).toISOString().slice(0, 10);
+---
+
+<article class="min-w-0">
+    <a
+        href={`/${work.id}/`}
+        class="group block h-full rounded-xl bg-white p-2 text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:bg-foreground/10"
+    >
+        <div class="aspect-video overflow-hidden rounded-lg bg-paper">
+            <img
+                src={image?.url ?? "/logo_circle.svg"}
+                alt={image?.alt ?? ""}
+                loading="lazy"
+                class="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
+            />
+        </div>
+        <div class="px-2 pt-4 pb-3">
+            <div class="flex items-center gap-3 text-xs">
+                <time datetime={date}>{date.replaceAll("-", "/")}</time>
+                {type && (
+                    <span class="border-l border-border-strong pl-3 leading-none">
+                        {type}
+                    </span>
+                )}
+            </div>
+            <h3 class="mt-2 text-xl font-medium leading-snug text-balance [word-break:auto-phrase] wrap-anywhere line-clamp-2">
+                {title}
+            </h3>
+        </div>
+    </a>
+</article>
