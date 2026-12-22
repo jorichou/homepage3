@@ -9,7 +9,7 @@ const items = [...news]
 {items.length > 0 && (
     <div data-news class="">
         <div class="flex items-center justify-between">
-            <h2 class="text-3xl font-semibold">News</h2>
+            <h2 class="text-[2rem] font-semibold">News</h2>
             {items.length > 1 && (
                 <div class="flex">
                     <button type="button" aria-label="前のニュース" data-prev>
@@ -43,7 +43,7 @@ const items = [...news]
             <ul>
                 {items.map(({ date, tag, title }) => (
                     <li>
-                        <div class="mb-3 flex items-center gap-3 text-xs text-muted">
+                        <div class="mb-3 flex items-center gap-3 text-sm text-muted">
                             <time datetime={date}>
                                 {date.replaceAll("-", "/")}
                             </time>
@@ -51,7 +51,7 @@ const items = [...news]
                                 {tag}
                             </span>
                         </div>
-                        <div class="text-sm leading-relaxed　text-foreground flex gap-1.5">
+                        <div class="text-base leading-relaxed text-foreground flex gap-1.5">
                             {typeof title === "string"
                                 ? title
                                 : title.map((part) =>
@@ -212,7 +212,7 @@ const items = [...news]
         flex-direction: column;
     }
     li {
-        min-height: 5.75rem;
+        min-height: 5.5rem;
         padding: 0.75rem 0.25rem;
         overflow-wrap: anywhere;
     }
