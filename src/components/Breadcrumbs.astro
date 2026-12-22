@@ -1,0 +1,100 @@
+---
+interface BreadcrumbItem {
+    label: string;
+    href?: string;
+}
+
+interface Props {
+    title?: string;
+    newsTitle?: string;
+    items?: BreadcrumbItem[];
+}
+
+const { title, newsTitle, items } = Astro.props;
+const sections = new Map([
+    ["posts", "Blog"],
+    ["blog", "Blog"],
+    ["work", "Works"],
+    ["works", "Works"],
+    ["research", "Research"],
+    ["about", "About"],
+]);
+
+function fromPath(pathname: string): BreadcrumbItem[] {
+    const segments = pathname.split("/").filter(Boolean);
+    const crumbs: BreadcrumbItem[] = [{ label: "Top", href: "/" }];
+
+    for (const [index, segment] of segments.entries()) {
+        const section = sections.get(segment.toLowerCase());
+        const label =
+            section ?? decodeURIComponent(segment).replaceAll("-", " ");
+        if (index === segments.length - 1) {
+            crumbs.push({ label: title || newsTitle || label });
+        } else {
+            const path =
+                section?.toLowerCase() ??
+                segments.slice(0, index + 1).join("/");
+            crumbs.push({
+                label: label.charAt(0).toUpperCase() + label.slice(1),
+                href: `/${path}/`,
+            });
+        }
+    }
+    return crumbs;
+}
+
+const breadcrumbs = items?.length ? items : fromPath(Astro.url.pathname);
+---
+
+<nav
+    aria-label="パンくずリスト"
+    class="pt-4 pb-4 w-full text-[0.9rem max-[637px]:pt-4] max-[637px]:pb-4 max-[637px]:text-[0.8rem]"
+>
+    <ol
+        class="flex flex-wrap items-center gap-y-1 leading-normal text-foreground"
+        itemscope
+        itemtype="https://schema.org/BreadcrumbList"
+    >
+        {breadcrumbs.map(({ label, href }, index) => {
+            const current = index === breadcrumbs.length - 1;
+            return (
+                <li
+                    class="inline-flex min-w-0 items-center"
+                    itemprop="itemListElement"
+                    itemscope
+                    itemtype="https://schema.org/ListItem"
+                >
+                    {current ? (
+                        <span
+                            itemprop="name"
+                            aria-current="page"
+                            class="max-w-150 truncate max-[637px]:max-w-65"
+                        >
+                            {label}
+                        </span>
+                    ) : (
+                        <>
+                            <a
+                                href={href}
+                                itemprop="item"
+                                class="relative text-muted hover:text-primary no-underline focus-visible:text-primary motion-safe:transition-colors motion-safe:duration-200 motion-reduce:transition-none after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-current hover:after:w-full focus-visible:after:w-full
+                                           motion-safe:after:transition-[width]
+                                           motion-safe:after:duration-300
+                                           motion-safe:after:ease-out"
+                            >
+                                <span itemprop="name">{label}</span>
+                            </a>
+                            <span
+                                aria-hidden="true"
+                                class="mx-2 text-[1.1rem] leading-none font-medium text-muted max-[637px]:mx-[0.35rem]"
+                            >
+                                ›
+                            </span>
+                        </>
+                    )}
+                    <meta itemprop="position" content={String(index + 1)} />
+                </li>
+            );
+        })}
+    </ol>
+</nav>
