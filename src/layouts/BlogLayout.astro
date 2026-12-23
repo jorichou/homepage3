@@ -1,0 +1,185 @@
+---
+import type { MarkdownHeading } from "astro";
+import type { CollectionEntry } from "astro:content";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { blogImage } from "../ogp/images";
+
+interface Props {
+    post: CollectionEntry<"entries">;
+    headings: MarkdownHeading[];
+}
+
+const { post, headings } = Astro.props;
+const { title, pubDate, tags, image } = post.data;
+const date = pubDate.toISOString().slice(0, 10);
+const cover = image ?? blogImage(post, "wide");
+let chapter = 0;
+let section = 0;
+const index = headings
+    .filter(({ depth }) => depth === 2 || depth === 3)
+    .map((heading) => {
+        if (heading.depth === 2) {
+            chapter++;
+            section = 0;
+        } else {
+            section++;
+        }
+        const number =
+            heading.depth === 2
+                ? String(chapter).padStart(2, "0")
+                : `${chapter}.${section}`;
+        return { ...heading, number };
+    });
+---
+
+<Breadcrumbs title={title} />
+<article class="grid items-start gap-y-8 pt-5 pb-16 lg:grid-cols-[minmax(0,1fr)_26%] lg:gap-x-[8%] lg:gap-y-12 lg:pt-12">
+    <header class="min-w-0 wrap-anywhere">
+        <div class="flex items-center justify-between gap-4 text-sm">
+            <time datetime={date}>{date.replaceAll("-", "/")}</time>
+            <div class="flex flex-wrap justify-end gap-2">
+                {tags.map((tag) => (
+                    <span class="rounded-full border border-foreground/35 px-3 py-1 text-xs text-foreground/70 first:bg-foreground first:text-background">
+                        {tag}
+                    </span>
+                ))}
+            </div>
+        </div>
+        <h1 class="mt-5 mb-0 text-3xl leading-tight font-semibold text-foreground xl:text-4xl">
+            {title}
+        </h1>
+    </header>
+    <div class="min-w-0 lg:col-start-1 lg:row-start-2">
+        <img
+            src={cover.url}
+            alt={image?.alt ?? ""}
+            class="aspect-video w-full rounded-lg object-cover"
+        />
+        <div class="blog-body wrap-anywhere leading-loose">
+            <slot />
+        </div>
+    </div>
+    {index.length > 0 && (
+        <nav
+            aria-label="記事の目次"
+            class="blog-index sticky top-[calc(var(--header-height)+1rem)] hidden max-h-[calc(100dvh-var(--header-height)-2rem)] overflow-y-auto lg:col-start-2 lg:row-start-1 lg:row-end-3 lg:block"
+        >
+            <h2 class="mb-5 text-xl font-semibold">Index</h2>
+            <ol class="space-y-1">
+                {index.map(({ slug, text, depth, number }) => (
+                    <li>
+                        <a
+                            href={`#${slug}`}
+                            class:list={[
+                                "flex gap-4 rounded-md px-3 py-2 text-foreground no-underline hover:bg-foreground/5 focus-visible:-outline-offset-2",
+                                depth === 3 && "pl-7 text-sm",
+                            ]}
+                        >
+                            <span class="tabular-nums">{number}</span>
+                            <span class="min-w-0 wrap-anywhere">{text}</span>
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+    )}
+</article>
+
+<script>
+    const index = document.querySelector<HTMLElement>(".blog-index");
+    const body = document.querySelector<HTMLElement>(".blog-body");
+    const header = document.getElementById("site-header");
+    if (index && body) {
+        const sections = Array.from(index.querySelectorAll("a")).flatMap(
+            (link) => {
+                const heading = document.getElementById(
+                    decodeURIComponent(link.hash.slice(1)),
+                );
+                return heading && body.contains(heading)
+                    ? [{ link, heading }]
+                    : [];
+            },
+        );
+
+        const highlight = () => {
+            if (!index.offsetWidth) return;
+            const top = header?.getBoundingClientRect().bottom ?? 0;
+            let chapterEnd = body.getBoundingClientRect().bottom;
+            let sectionEnd = chapterEnd;
+            // A chapter includes its subsections, up to the next h2.
+            for (let i = sections.length - 1; i >= 0; i--) {
+                const { link, heading } = sections[i];
+                const start = heading.getBoundingClientRect().top;
+                const isChapter = heading.tagName === "H2";
+                const end = isChapter ? chapterEnd : sectionEnd;
+                link.toggleAttribute(
+                    "data-visible",
+                    start < window.innerHeight && end > top,
+                );
+                if (isChapter) chapterEnd = start;
+                sectionEnd = start;
+            }
+        };
+
+        window.addEventListener("scroll", highlight, { passive: true });
+        window.addEventListener("resize", highlight);
+        const observer = new ResizeObserver(highlight);
+        observer.observe(body);
+        observer.observe(index);
+        highlight();
+    }
+</script>
+
+<style>
+    @media (prefers-reduced-motion: no-preference) {
+        .blog-index a {
+            transition:
+                background-color 220ms ease-in-out,
+                font-weight 220ms ease-in-out,
+                color 300ms ease;
+        }
+    }
+
+    .blog-index a[data-visible] {
+        background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+        font-weight: 500;
+    }
+
+    .blog-body :global(:is(h2, h3, h4)) {
+        margin-block: 2rem 0.75rem;
+        scroll-margin-top: 1rem;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+    .blog-body :global(h2) {
+        font-size: clamp(1.375rem, 2vw, 1.75rem);
+    }
+    .blog-body :global(h3) {
+        font-size: 1.25rem;
+    }
+    .blog-body :global(:is(p, ul, ol, pre, table, blockquote)) {
+        margin-block: 1rem;
+    }
+    .blog-body :global(:is(ul, ol)) {
+        padding-left: 1.5em;
+        list-style: revert;
+    }
+    .blog-body :global(:is(pre, table)) {
+        display: block;
+        overflow-x: auto;
+    }
+    .blog-body :global(pre) {
+        padding: 1rem;
+        border-radius: 0.5rem;
+    }
+    .blog-body :global(:is(th, td)) {
+        border: 1px solid var(--border);
+        padding: 0.4rem 0.75rem;
+        white-space: nowrap;
+    }
+    .blog-body :global(blockquote) {
+        border-left: 3px solid var(--border);
+        padding-left: 1rem;
+        color: var(--muted);
+    }
+</style>

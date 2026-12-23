@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { blogImage } from "../ogp/images";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import BlogLayout from "../layouts/BlogLayout.astro";
 import WorkLayout from "../layouts/WorkLayout.astro";
 import ExternalLink from "../components/ExternalLink.astro";
 
@@ -19,7 +20,7 @@ interface Props {
 const { entry } = Astro.props;
 const { title, description, image } = entry.data;
 const isBlog = entry.id.startsWith("blog/");
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 ---
 
 <BaseLayout
@@ -33,6 +34,10 @@ const { Content } = await render(entry);
         <WorkLayout work={entry}>
             <Content components={{ a: ExternalLink }} />
         </WorkLayout>
+    ) : isBlog ? (
+        <BlogLayout post={entry} headings={headings}>
+            <Content />
+        </BlogLayout>
     ) : (
         <article>
             <h1>{title}</h1>
