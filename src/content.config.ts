@@ -16,6 +16,7 @@ const entries = defineCollection({
         title: z.string().min(1),
         description: z.string().optional(),
         pubDate: z.coerce.date(),
+        tags: z.array(z.string()).default([]),
         workDate: z.coerce.date().optional(),
         type: z.string().optional(),
         role: z.string().optional(),

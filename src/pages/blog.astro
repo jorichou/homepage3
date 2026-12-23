@@ -1,11 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import BlogList from "../components/BlogList.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 ---
 
-<BaseLayout pageTitle="Blog" description="Ryosukeのブログ。技術や日常についての記録です。">
+<BaseLayout
+    pageTitle="Blog"
+    description="Ryosukeのブログ。技術や日常についての記録です。"
+>
     <Breadcrumbs />
     <section class="pt-2 pb-10 lg:pt-[2vw] lg:pb-[6vw]">
         <h2 class="chapter-title">Blog</h2>
+        <BlogList />
     </section>
 </BaseLayout>

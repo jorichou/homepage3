@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { defaultImage } from "../site";
+
+interface Props {
+    post: CollectionEntry<"entries">;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, image, tags } = post.data;
+const date = pubDate.toISOString().slice(0, 10);
+---
+
+<article>
+    <a
+        href={`/${post.id}/`}
+        class="group grid grid-cols-1 items-center gap-4 py-5 text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:grid-cols-[20%_minmax(0,1fr)] md:gap-8 md:py-6"
+    >
+        <div class="aspect-video overflow-hidden rounded-lg">
+            <img
+                src={image?.url ?? defaultImage.url}
+                alt={image?.alt ?? ""}
+                loading="lazy"
+                class="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
+            />
+        </div>
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 justify-between">
+                <time datetime={date} class="text-xs tabular-nums md:text-sm">
+                    {date.replaceAll("-", "/")}
+                </time>
+                <div class="flex flex-wrap items-center gap-2">
+                    {tags.slice(0, 2).map((tag) => (
+                        <span class="rounded-full border border-foreground/35 px-3 py-1 text-xs text-foreground/70 first:bg-foreground first:text-background">
+                            {tag}
+                        </span>
+                    ))}
+                </div>
+            </div>
+            <h3 class="relative mt-3 w-fit max-w-full truncate text-lg font-medium lg:text-xl after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-current group-hover:after:w-full group-focus-visible:after:w-full motion-safe:after:transition-[width] motion-safe:after:duration-300 motion-safe:after:ease-out">
+                {title}
+            </h3>
+            {description && (
+                <p class="mt-2 text-sm leading-relaxed wrap-anywhere lg:mt-3">
+                    {description}
+                </p>
+            )}
+        </div>
+    </a>
+</article>

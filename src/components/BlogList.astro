@@ -1,0 +1,18 @@
+---
+import { getCollection } from "astro:content";
+import BlogPost from "./BlogPost.astro";
+
+interface Props {
+    limit?: number;
+}
+
+const { limit } = Astro.props;
+const posts = await getCollection("entries", ({ id, data }) =>
+    id.startsWith("blog/") && !data.draft
+);
+const latest = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()).slice(0, limit);
+---
+
+<div class="mt-6 divide-y divide-border border-y border-border">
+    {latest.map(post => <BlogPost post={post} />)}
+</div>
