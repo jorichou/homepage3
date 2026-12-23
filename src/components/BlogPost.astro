@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { defaultImage } from "../site";
+import { blogImage } from "../ogp/images";
 
 interface Props {
     post: CollectionEntry<"entries">;
@@ -18,7 +18,7 @@ const date = pubDate.toISOString().slice(0, 10);
     >
         <div class="aspect-video overflow-hidden rounded-lg">
             <img
-                src={image?.url ?? defaultImage.url}
+                src={image?.url ?? blogImage(post, "wide").url}
                 alt={image?.alt ?? ""}
                 loading="lazy"
                 class="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"

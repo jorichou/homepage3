@@ -25,12 +25,13 @@ const entries = defineCollection({
         draft: z.boolean().default(false),
         image: z
             .object({
-                url: z.string().min(1),
+                url: z.string().trim(),
                 alt: z.string().optional(),
                 width: z.number().optional(),
                 height: z.number().optional(),
             })
-            .optional(),
+            .nullish()
+            .transform((image) => (image?.url ? image : undefined)),
     }),
 });
 

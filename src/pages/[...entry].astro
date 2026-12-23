@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import { blogImage } from "../ogp/images";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkLayout from "../layouts/WorkLayout.astro";
 import ExternalLink from "../components/ExternalLink.astro";
@@ -17,6 +18,7 @@ interface Props {
 }
 const { entry } = Astro.props;
 const { title, description, image } = entry.data;
+const isBlog = entry.id.startsWith("blog/");
 const { Content } = await render(entry);
 ---
 
@@ -24,7 +26,8 @@ const { Content } = await render(entry);
     pageTitle={title}
     description={description}
     ogType="article"
-    ogImage={image}
+    ogImage={image ?? (isBlog ? blogImage(entry, "wide") : undefined)}
+    twitterImage={isBlog ? blogImage(entry, "square") : undefined}
 >
     {entry.id.startsWith("works/") ? (
         <WorkLayout work={entry}>
