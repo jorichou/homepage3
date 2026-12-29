@@ -1,0 +1,210 @@
+---
+import { favorites } from "../favorites";
+import ExternalArrow from "./ExternalArrow.astro";
+---
+
+<section id="favorite" aria-labelledby="favorite-heading">
+    <h2 id="favorite-heading" class="chapter-title mb-6 lg:mb-10">Favorite</h2>
+    <div class="gallery @container lg:grid lg:grid-cols-[30%_1fr] lg:gap-[6vw]">
+        <div class="preview sticky z-10 self-start bg-background" aria-hidden="true">
+            <div class="relative size-full overflow-hidden rounded-xl">
+                {favorites.map(({ image, title, credit }, i) => (
+                    <div class="cover" data-active={i === 0 ? "" : undefined}>
+                        <div class="grid justify-items-center gap-2 p-4 text-center">
+                            <strong class="text-xl">{title}</strong>
+                            <span class="text-sm">{credit}</span>
+                        </div>
+                        {image && <img src={image} alt="" loading="lazy" referrerpolicy="no-referrer"
+                            class="absolute inset-0 size-full object-cover" />}
+                    </div>
+                ))}
+            </div>
+        </div>
+        <ol class="divide-y divide-border border-y border-border">
+            {favorites.map(({ title, category, credit, description, url, linkLabel }, i) => (
+                <li>
+                    <button type="button" aria-haspopup="dialog" aria-controls="favorite-detail"
+                        data-active={i === 0 ? "" : undefined}
+                        class="entry grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 py-5 text-left focus-visible:outline-primary md:grid-cols-[auto_1fr_auto_auto] md:gap-x-6 md:py-8">
+                        <span class="number row-span-2 text-sm tabular-nums md:row-span-1">{String(i+1).padStart(2,"0")}</span>
+                        <span class="title text-lg font-medium wrap-anywhere md:text-2xl">{title}</span>
+                        <span class="col-start-2 text-sm text-muted md:col-auto">{category}</span>
+                        <span aria-hidden="true" class="col-start-3 row-span-2 row-start-1 text-2xl font-light md:col-auto md:row-auto">＋</span>
+                    </button>
+                    <template>
+                        <div>
+                            <p class="text-sm text-muted">{category}　/　{credit}</p>
+                            <h3 id="favorite-title" class="mt-3 text-3xl font-semibold wrap-anywhere">{title}</h3>
+                            <p class="my-6 text-base leading-loose">{description}</p>
+                            <a href={url} target="_blank" rel="noopener noreferrer"
+                                class="slide-arrow inline-flex items-center gap-2 font-medium text-foreground no-underline hover:text-primary">
+                                {linkLabel}
+                                <ExternalArrow />
+                                <span class="sr-only">（新しいタブで開く）</span>
+                            </a>
+                        </div>
+                    </template>
+                </li>
+            ))}
+        </ol>
+    </div>
+
+    <dialog id="favorite-detail" aria-labelledby="favorite-title"
+        class="m-auto max-h-[85dvh] w-[min(90vw,60rem)] max-w-none overflow-y-auto overscroll-contain bg-transparent text-foreground">
+        <form method="dialog">
+            <button autofocus aria-label="閉じる" class="fixed top-2 right-3 z-10 grid size-12 cursor-pointer place-items-center text-4xl font-light md:top-6 md:right-6">×</button>
+        </form>
+        <div class="detail grid items-center gap-6 p-2 md:grid-cols-2 md:gap-12"></div>
+    </dialog>
+</section>
+
+<style>
+    .gallery {
+        --preview-height: min(30svh, 16rem);
+    }
+    .preview {
+        top: var(--header-height);
+        height: var(--preview-height);
+        padding-block: 0.75rem;
+    }
+    .entry {
+        scroll-margin-top: calc(var(--header-height) + var(--preview-height));
+    }
+    .cover {
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--primary) 12%, var(--background));
+    }
+    .preview .cover {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+    }
+    .preview .cover[data-active] {
+        opacity: 1;
+    }
+    .detail :global(.cover) {
+        position: relative;
+        height: min(36svh, 22rem);
+        overflow: hidden;
+        border-radius: 0.75rem;
+    }
+    .detail :global(img) {
+        object-fit: contain;
+        background: var(--background);
+    }
+    .entry[data-active] :is(.number, .title) {
+        color: var(--primary);
+    }
+    .entry[data-active] .number {
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 0.35em;
+    }
+    @media (min-width: 64rem) {
+        .preview {
+            height: auto;
+            aspect-ratio: 1;
+            padding: 0;
+            top: max(calc(var(--header-height) + 1rem), calc(50svh - 15cqw));
+        }
+        .entry { scroll-margin-top: var(--header-height); }
+    }
+    :global(html:has(#favorite-detail[open])) { overflow: hidden; }
+    dialog::backdrop { background: rgb(255 255 255 / 93%); }
+    :global(.dark) dialog::backdrop { background: rgb(0 0 0 / 93%); }
+    @media (prefers-reduced-motion: no-preference) {
+        .preview .cover, .entry span { transition: opacity 180ms, color 180ms; }
+        dialog, dialog::backdrop {
+            opacity: 0;
+            transition: opacity 200ms, display 200ms allow-discrete, overlay 200ms allow-discrete;
+        }
+        dialog[open], dialog[open]::backdrop { opacity: 1; }
+        @starting-style {
+            dialog[open], dialog[open]::backdrop { opacity: 0; }
+        }
+    }
+</style>
+
+<script>
+    const root = document.querySelector<HTMLElement>("#favorite")!;
+    const preview = root.querySelector<HTMLElement>(".preview")!;
+    const covers = preview.querySelectorAll<HTMLElement>(".cover");
+    const entries = root.querySelectorAll<HTMLButtonElement>(".entry");
+    const dialog = root.querySelector<HTMLDialogElement>("dialog")!;
+    const detail = dialog.querySelector<HTMLElement>(".detail")!;
+    const desktop = matchMedia("(min-width: 64rem)");
+    let active = 0;
+
+    // Keep the title and credit visible if an external thumbnail is unavailable.
+    root.addEventListener("error", (event) => {
+        if (event.target instanceof HTMLImageElement) event.target.hidden = true;
+    }, true);
+    for (const image of preview.querySelectorAll("img")) {
+        if (image.complete && !image.naturalWidth) image.hidden = true;
+    }
+
+    function select(index: number) {
+        if (dialog.open || active === index) return;
+        entries[active].removeAttribute("data-active");
+        covers[active].removeAttribute("data-active");
+        active = index;
+        entries[index].setAttribute("data-active", "");
+        covers[index].setAttribute("data-active", "");
+    }
+
+    entries.forEach((button, index) => {
+        button.addEventListener("mouseenter", () => {
+            if (desktop.matches) select(index);
+        });
+        button.addEventListener("focus", () => {
+            if (desktop.matches) select(index);
+        });
+        button.addEventListener("click", () => {
+            const template = button.parentElement!.querySelector("template")!;
+            const cover = covers[index].cloneNode(true) as HTMLElement;
+            cover.setAttribute("aria-hidden", "true");
+            detail.replaceChildren(cover, template.content.cloneNode(true));
+            dialog.showModal();
+            dialog.scrollTop = 0;
+        });
+    });
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+
+    // Follow the first row below the sticky image, including at the end of the list.
+    function syncPreview() {
+        if (desktop.matches || dialog.open) return;
+        const edge = preview.getBoundingClientRect().bottom;
+        const first = entries[0].getBoundingClientRect().top;
+        const last = entries[entries.length - 1].getBoundingClientRect().top;
+        const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+        // Tall screens can reach the page bottom before the last row reaches the image.
+        const distance = Math.max(1, Math.min(last - first, edge - first + remaining));
+        const progress = Math.max(0, Math.min(1, (edge - first) / distance));
+        const target = first + progress * (last - first);
+        let index = 0;
+        while (index < entries.length - 1) {
+            const row = entries[index].getBoundingClientRect();
+            if (row.top + row.height / 2 > target) break;
+            index++;
+        }
+        select(index);
+    }
+
+    let scheduled = false;
+    function schedulePreview() {
+        if (desktop.matches || scheduled || dialog.open) return;
+        scheduled = true;
+        requestAnimationFrame(() => {
+            scheduled = false;
+            syncPreview();
+        });
+    }
+    window.addEventListener("scroll", schedulePreview, { passive: true });
+    window.addEventListener("resize", schedulePreview);
+    window.addEventListener("pageshow", schedulePreview);
+    dialog.addEventListener("close", schedulePreview);
+    syncPreview();
+</script>

@@ -1,7 +1,118 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ExternalArrow from "../components/ExternalArrow.astro";
+import Favorite from "../components/Favorite.astro";
+
+const certifications = [
+    ["2025-04", "基本情報技術者試験", "合格"],
+    ["2024-07", "TOEIC Listening &", "Reading TEST", "score 620"],
+    ["2023-09", "普通自動車第一種運転免許"],
+];
+
+const groups = [
+    {
+        name: "Skills",
+        directory: "skill-icon",
+        items: [
+            ["Python", "Python-logo-notext"],
+            ["HTML / CSS", "Official_CSS_Logo"],
+            ["Astro", "Astro", "dark:invert"],
+            ["Figma", "Figma-logo"],
+            ["Data Analysis", "HealthiconsIntegratedDataAndResearch24px", "dark:invert"],
+            ["ChatGPT", "OpenAI_logo_2025_%28symbol%29", "dark:invert"]
+        ],
+    },
+    {
+        name: "Learning",
+        directory: "learning-icon",
+        items: [
+            ["AI", "HugeiconsArtificialIntelligence01", "dark:invert"],
+            ["C++", "ISO_C++_Logo"],
+            ["English", "Flag_of_the_United_States_(DDD-F-416E_specifications)"],
+            ["German", "Flag_of_Germany"],
+        ],
+    },
+];
+
+const links = [
+    ["Instagram", "https://www.instagram.com/ryousuke_102/"],
+    ["Facebook", "https://www.facebook.com/profile.php?id=100090539947363"],
+    ["LinkedIn", "https://www.linkedin.com/in/涼介-田中-277486412/"],
+    ["GitHub", "https://github.com/jorichou"],
+    ["Kaggle", "https://www.kaggle.com/izuchi24"],
+    ["AtCoder", "https://atcoder.jp/users/izuch"],
+    ["researchmap", "https://researchmap.jp/ryo-suke"],
+];
 ---
 
 <BaseLayout pageTitle="About" description="Ryosukeのプロフィール、資格、スキル、趣味と外部リンクを紹介します。">
-    
+    <Breadcrumbs />
+    <div class="grid gap-y-20 pt-2 pb-10 lg:gap-y-32 lg:pt-[2vw] lg:pb-[6vw]">
+        <section aria-labelledby="about">
+            <!-- <h2 id="about" class="chapter-title">About</h2> -->
+            <div class="mt-8 grid grid-cols-[min(22vw,7rem)_1fr] items-center gap-5 lg:mt-14 lg:grid-cols-[min(16vw,12rem)_1fr] lg:gap-x-[6vw] lg:gap-y-6">
+                <img src="/logo_circle.svg" alt="" width="314" height="314" class="w-full lg:row-span-2" />
+                <div>
+                    <h3 class="text-3xl font-bold lg:text-5xl">Ryosuke</h3>
+                    <p lang="en" class="mt-2 text-sm text-muted lg:text-base">University Student / Developer</p>
+                </div>
+                <div class="col-span-full max-w-2xl space-y-3 leading-loose lg:col-span-1">
+                    <p class="text-base">こんにちは、Ryosukeです。大学で情報学を専攻し、データ分析や機械学習を学んでいます。卒業研究では、コミュニティQ&Aの回答に貼られたリンクに注目し、回答者がどのような情報源を参照しているのかを調べています。</p>
+                    <p class="text-base">研究のほかには、AtCoderのコンテストに参加したり、日々のちょっとした不便を解消するWebアプリを作ったりしています。ここでは、好きな音楽や旅先で出会った景色も紹介します。</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid gap-16 lg:grid-cols-[2fr_3fr] lg:gap-[6vw]">
+            <section aria-labelledby="certification">
+                <h2 id="certification" class="chapter-title">Certification</h2>
+                <ol class="mt-8">
+                    {certifications.map(([date, ...parts]) => (
+                        <li class="relative pb-9 pl-8 last:pb-0 before:absolute before:top-2 before:left-1.5 before:h-full before:w-px before:bg-border last:before:hidden">
+                            <span class="absolute top-1.5 left-0 size-3 rounded-full bg-primary"></span>
+                            <time datetime={date} class="text-sm text-muted tabular-nums">{date.replace("-", "/")}</time>
+                            <p class="mt-1 text-base font-medium md:text-lg">
+                                {parts.map((part, index) => (
+                                    <>{index > 0 && " "}<span class="inline-block">{part}</span></>
+                                ))}
+                            </p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+            <div class="grid gap-12">
+                {groups.map(({ name, directory, items }) => (
+                    <section aria-labelledby={name}>
+                        <h2 id={name} class="chapter-title">{name}</h2>
+                        <ul class="mt-7 flex flex-wrap gap-x-3 gap-y-6 md:gap-x-5">
+                            {items.map(([label, file, theme]) => (
+                                <li class="grid w-22 justify-items-center gap-3 text-sm md:w-24">
+                                    <img src={`/images/${directory}/${file}.svg`} alt="" width="52" height="52" class:list={["size-13 object-contain", theme]} />
+                                    {label}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+            </div>
+        </div>
+
+        <Favorite />
+
+        <section id="links" aria-labelledby="links-title" class="scroll-mt-24">
+            <h2 id="links-title" class="chapter-title">Links</h2>
+            <ul class="mt-5 grid grid-cols-2 gap-x-4 md:grid-cols-3 md:gap-x-10 xl:grid-cols-4">
+                {links.map(([label, href]) => (
+                    <li>
+                        <a href={href} target="_blank" rel="noopener noreferrer"
+                            class="slide-arrow flex items-center justify-between border-b border-border py-5 text-sm font-medium text-foreground no-underline hover:text-primary sm:text-lg">
+                            {label}<ExternalArrow />
+                            <span class="sr-only">（新しいタブで開く）</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    </div>
 </BaseLayout>
