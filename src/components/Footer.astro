@@ -1,3 +1,19 @@
-<footer class="w-wrap h-12 text-foreground flex justify-start text-sm">
+---
+import { rssPath } from "../site";
+---
+
+<footer class="w-wrap flex min-h-12 items-center justify-between gap-4 text-sm text-foreground">
     <p>&copy;2025-2026 Ryosuke</p>
+    <a
+        href={rssPath}
+        type="application/rss+xml"
+        class="inline-flex min-h-11 items-center gap-2 text-foreground no-underline hover:text-primary focus-visible:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+    >
+        <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none">
+            <circle cx="5" cy="19" r="2" fill="currentColor" />
+            <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        RSS
+    </a>
 </footer>
